@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate hotel room rates by guests, nights, and room type.">
+  <title>Rate Calculator | Château de Lumière</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">PLAN YOUR STAY</p>
+        <h1>Your stay, your way.</h1>
+        <p>Choose your room, dates, and guests to see the estimated total cost instantly.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container calculator">
+        <form id="rate-form" class="form-panel">
+          <h2>Calculate a stay.</h2>
+          <div class="field"><label for="book-room">Room type</label><select id="book-room" name="room"
+              required></select></div>
+          <div class="two-fields">
+            <div class="field"><label for="book-checkin">Check-in date</label><input id="book-checkin" name="checkin"
+                type="date" required></div>
+            <div class="field"><label for="book-checkout">Check-out date</label><input id="book-checkout"
+                name="checkout" type="date" required></div>
+          </div>
+          <div class="field booking-guests">
+            <label>Guests and rooms</label>
+
+            <div class="guest-row">
+              <div>
+                <strong>Adults</strong>
+                <small>Ages 18 and above</small>
+              </div>
+
+              <div class="guest-counter">
+                <button type="button" id="book-adults-minus">−</button>
+                <span id="book-adults">2</span>
+                <button type="button" id="book-adults-plus">+</button>
+              </div>
+            </div>
+
+            <div class="guest-row">
+              <div>
+                <strong>Children</strong>
+                <small>Ages 0–17</small>
+              </div>
+
+              <div class="guest-counter">
+                <button type="button" id="book-children-minus">−</button>
+                <span id="book-children">0</span>
+                <button type="button" id="book-children-plus">+</button>
+              </div>
+            </div>
+
+            <div class="guest-row">
+              <div>
+                <strong>Rooms</strong>
+                <small>Number of rooms</small>
+              </div>
+
+              <div class="guest-counter">
+                <button type="button" id="book-rooms-minus">−</button>
+                <span id="book-rooms">1</span>
+                <button type="button" id="book-rooms-plus">+</button>
+              </div>
+            </div>
+
+            <select id="book-guests" name="guests" hidden>
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+            </select>
+          </div>
+          <button type="submit" class="button">CALCULATE TOTAL</button>
+          <p class="notice" style="margin-top:18px">The first 2 guests are included. Each extra
+            guest costs ₱500 per night, subject to the room capacity.</p>
+        </form>
+        <div class="total-panel" aria-live="polite">
+          <p class="eyebrow">YOUR ESTIMATED COST</p>
+          <h2>Stay summary.</h2>
+          <div class="bill-row"><span>Room</span><strong id="bill-room">—</strong></div>
+          <div class="bill-row"><span>Nights</span><strong id="bill-nights">—</strong></div>
+          <div class="bill-row"><span>Guests</span><strong id="bill-guests">—</strong></div>
+          <div class="bill-row">
+            <span>Adults</span>
+            <strong id="bill-adults">2</strong>
+          </div>
+
+          <div class="bill-row">
+            <span>Children</span>
+            <strong id="bill-children">0</strong>
+          </div>
+
+          <div class="bill-row">
+            <span>Rooms</span>
+            <strong id="bill-rooms">1</strong>
+          </div>
+          <div class="bill-row"><span>Room subtotal</span><strong id="bill-base">—</strong></div>
+          <div class="bill-row"><span>Extra guest charges</span><strong id="bill-extra">—</strong></div>
+          <p class="eyebrow" style="margin-top:25px">ESTIMATED TOTAL</p>
+          <div class="bill-total" id="bill-total">—</div>
+          <p id="rate-error" class="form-error" role="alert"></p>
+          <p class="notice">Excludes taxes and incidental charges.</p>
+          <a class="button button--light" href="contact.html">SEND AN INQUIRY</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <div id="site-footer"></div>
+</body>
+
+</html>

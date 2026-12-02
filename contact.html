@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Château de Lumière: a boutique hotel in the heart of the city">
+    <title>Contact | Château de Lumière</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div id="site-header"></div>
+
+    <main id="main" class="contact-page">
+
+
+
+        <section class="page-hero">
+            <div class="container">
+                <p class="eyebrow">GET IN TOUCH</p>
+                <h1>We'd love to hear from you.</h1>
+                <p>Exceptional hospitality begins with a conversation.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container calculator">
+
+                <div class="contact-information">
+                    <p class="eyebrow">AT YOUR SERVICE</p>
+                    <h2>Let's start a conversation.</h2>
+
+                    <p>
+                        Whether you're planning your next stay or have
+                        a special request, we're here to assist you.
+                    </p>
+
+                    <h3>Our Location</h3>
+                    <p>Metro Manila, Philippines</p>
+
+                    <h3>General Inquiries</h3>
+                    <p>Contact our guest services team.</p>
+
+                    <h3>Reception Hours</h3>
+                    <p>Open 24 hours daily</p>
+
+                    <img src="images/hotel-royal-lounge.jpg" alt="Château de Lumière Atrium" class="contact-image">
+                </div>
+
+                <form class="form-panel" id="contact-demo-form"
+                    onsubmit="event.preventDefault(); document.getElementById('contact-status').textContent = 'Demo only. No message was sent.';">
+
+                    <h2>Send an inquiry.</h2>
+
+                    <div class="field">
+                        <label for="full-name">Full name</label>
+                        <input type="text" id="full-name" name="name" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
+                    </div>
+
+                    <div class="field">
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject">
+                            <option>General Inquiry</option>
+                            <option>Room Reservation</option>
+                            <option>Special Requests</option>
+                            <option>Feedback</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="message">Your message</label>
+                        <textarea id="message" name="message" rows="5" placeholder="How may we help you?"
+                            required></textarea>
+                    </div>
+
+                    <button type="submit" class="button">
+                        SEND MESSAGE
+                    </button>
+
+                    <p id="contact-status" role="status"></p>
+
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+</body>
+
+</html>
