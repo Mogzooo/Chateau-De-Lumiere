@@ -371,7 +371,7 @@ function setupContact() {
     const message = $('#contact-message').value.trim();
     const subject = encodeURIComponent(`Website inquiry from ${name}`);
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-    $('#contact-note').textContent = 'Your email app should open with a draft. No message is saved or sent by this demo website.';
+    $('#contact-note').textContent = '';
     window.location.href = `mailto:lestersanchez156@?subject=${subject}&body=${body}`;
   });
 }
