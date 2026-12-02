@@ -11,7 +11,7 @@ const IMG = {
 
 const ROOMS = [
   {
-    id: 'standard', name: "The L'Évasion à Deux", price: 4500, capacity: 3,
+    id: 'standard', name: "The L'Évasion à Deux", price: 6500, capacity: 3,
     description: "AExperience comfort and relaxation in our Standard Room, thoughtfully designed to provide a peaceful escape from everyday life. Featuring cozy interiors, essential amenities, and personalized guest assistance, this room offers everything you need for a comfortable and worry-free stay.",
     image: IMG.standard,
     images: [
@@ -32,7 +32,7 @@ const ROOMS = [
     ]
   },
   {
-    id: 'deluxe', name: "La Suite Familiale", price: 7999, capacity: 4,
+    id: 'deluxe', name: "La Suite Familiale", price: 9500, capacity: 5,
     description: "Indulge in a more luxurious escape with our Deluxe Room, featuring elegant interiors, spacious accommodations, and premium amenities. Designed for guests seeking extra comfort and relaxation, this room offers a perfect balance of sophistication and convenience. Enjoy personalized VIP-level hospitality while our dedicated staff ensures a memorable and stress-free stay.",
     image: IMG.deluxe,
     images: [
@@ -54,7 +54,7 @@ const ROOMS = [
     ],
   },
   {
-    id: "suite", name: "L'Évasion entre Amis", price: 9999, capacity: 6,
+    id: "suite", name: "L'Évasion entre Amis", price: 12500, capacity: 7,
     description: "Escape the demands of everyday life and experience the comfort of The Suite. Designed with elegant interiors, spacious living areas, and premium amenities, our Suite offers the perfect place to relax and recharge. Enjoy personalized VIP-level service while our dedicated staff takes care of every detail, allowing you to focus on what truly matters—your comfort and relaxation.",
     image: IMG.suite,
     images: [
@@ -239,75 +239,114 @@ function setupHomeSearch() {
 
 // Calculator: total = (base nightly rate + extra guest nightly charge) x nights.
 // First two guests are included; each additional guest costs a sample PHP 500 per night.
+
+
 function setupCalculator() {
-  const form = $('#rate-form');
-  if (!form) return;
-  const roomSelect = $('#book-room');
-  const checkin = $('#book-checkin');
-  const checkout = $('#book-checkout');
-  const guests = $('#book-guests');
-  const params = new URLSearchParams(window.location.search);
-  roomSelect.innerHTML = ROOMS.map(room => `<option value="${room.id}">${room.name} — ${money(room.price)}/night</option>`).join('');
-  if (ROOMS.some(room => room.id === params.get('room'))) roomSelect.value = params.get('room');
-  const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !Number.isNaN(Date.parse(v));
-  checkin.min = datePlus(0);
-  checkin.value = isDate(params.get('checkin')) ? params.get('checkin') : datePlus(1);
-  checkout.value = isDate(params.get('checkout')) ? params.get('checkout') : datePlus(2);
-  guests.value = params.get('guests') || '2';
-  const counters = {
-    adults: [1, 12],
-    children: [0, 8],
-    rooms: [1, 6]
-};
+    const form = $('#rate-form');
+    if (!form) return;
 
-Object.keys(counters).forEach(type => {
-    const display = document.getElementById('book-' + type);
-    const minus = document.getElementById('book-' + type + '-minus');
-    const plus = document.getElementById('book-' + type + '-plus');
+    const roomSelect = $('#book-room');
+    const checkin = $('#book-checkin');
+    const checkout = $('#book-checkout');
+    const guests = $('#book-guests');
+    const params = new URLSearchParams(window.location.search);
 
-    function update(amount) {
-        let count = Number(display.textContent) + amount;
+    roomSelect.innerHTML = ROOMS.map(room =>
+        `<option value="${room.id}">${room.name} — ${money(room.price)}/night</option>`
+    ).join('');
 
-        if (count < counters[type][0] || count > counters[type][1]) {
-            return;
+    if (ROOMS.some(room => room.id === params.get('room'))) {
+        roomSelect.value = params.get('room');
+    }
+
+    const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !Number.isNaN(Date.parse(v));
+
+    checkin.min = datePlus(0);
+    checkin.value = isDate(params.get('checkin')) ? params.get('checkin') : datePlus(1);
+    checkout.value = isDate(params.get('checkout')) ? params.get('checkout') : datePlus(2);
+
+    const counters = {
+        adults: [1, 12],
+        children: [0, 8],
+        rooms: [1, 6]
+    };
+
+    const initialGuests = Math.min(20, Math.max(1,
+        parseInt(params.get('guests')) || 2));
+
+    $('#book-adults').textContent = Math.min(12, initialGuests);
+    $('#book-children').textContent = Math.max(0, initialGuests - 12);
+    $('#book-rooms').textContent = Math.min(6, Math.max(1,
+        parseInt(params.get('rooms')) || 1));
+
+    Object.keys(counters).forEach(type => {
+        const display = $('#book-' + type);
+        const minus = $('#book-' + type + '-minus');
+        const plus = $('#book-' + type + '-plus');
+
+        function update(amount) {
+            let count = Number(display.textContent) + amount;
+
+            if (count < counters[type][0] || count > counters[type][1]) {
+                return;
+            }
+
+            display.textContent = count;
+            calculate();
         }
 
-        display.textContent = count;
+        minus.addEventListener('click', () => update(-1));
+        plus.addEventListener('click', () => update(1));
+    });
 
-        guests.value =
-            Number($('#book-adults').textContent) +
-            Number($('#book-children').textContent);
+    function calculate() {
+        const room = ROOMS.find(r => r.id === roomSelect.value) || ROOMS[0];
 
+        const adults = Number($('#book-adults').textContent);
+        const children = Number($('#book-children').textContent);
+        const rooms = Number($('#book-rooms').textContent);
+        const guestCount = adults + children;
+
+        guests.value = guestCount;
+
+        const nights = checkin.value && checkout.value
+            ? calendarDaysBetween(checkin.value, checkout.value) : 0;
+
+        const error = $('#rate-error');
+        error.textContent = '';
+
+        $('#bill-room').textContent = room.name;
+        $('#bill-nights').textContent = nights > 0 ? nights : '—';
+        $('#bill-guests').textContent = guestCount;
+        $('#bill-adults').textContent = adults;
+        $('#bill-children').textContent = children;
+        $('#bill-rooms').textContent = rooms;
+
+        if (!Number.isFinite(nights) || nights <= 0 || checkin.value < datePlus(0)) {
+            error.textContent = 'Please choose valid check-in and check-out dates.';
+        } else if (guestCount > room.capacity * rooms) {
+            error.textContent = `Maximum capacity is ${room.capacity * rooms} guests for ${rooms} room(s).`;
+        }
+
+        const good = !error.textContent;
+        const roomCost = room.price * nights * rooms;
+        const extraCost = Math.max(0, guestCount - (2 * rooms)) * 500 * nights;
+
+        $('#bill-base').textContent = good ? money(roomCost) : '—';
+        $('#bill-extra').textContent = good ? money(extraCost) : '—';
+        $('#bill-total').textContent = good ? money(roomCost + extraCost) : '—';
+    }
+
+    [roomSelect, checkin, checkout].forEach(el =>
+        el.addEventListener('change', calculate)
+    );
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
         calculate();
-    }
+    });
 
-    minus.addEventListener('click', () => update(-1));
-    plus.addEventListener('click', () => update(1));
-});
-  const calculate = () => {
-    const room = ROOMS.find(r => r.id === roomSelect.value) || ROOMS[0];
-    const guestCount = Number(guests.value);
-    const nights = checkin.value && checkout.value ? calendarDaysBetween(checkin.value, checkout.value) : 0;
-    const error = $('#rate-error');
-    error.textContent = '';
-    $('#bill-room').textContent = room.name;
-    $('#bill-nights').textContent = nights > 0 ? String(nights) : '—';
-    $('#bill-guests').textContent = String(guestCount);
-    if (!Number.isFinite(nights) || nights <= 0 || checkin.value < datePlus(0)) {
-      error.textContent = 'Choose valid dates. Check-out must be after check-in, and check-in cannot be in the past.';
-    } else if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > room.capacity) {
-      error.textContent = `The ${room.name} can accommodate a maximum of ${room.capacity} guests. Please adjust your selection.`;
-    }
-    const good = !error.textContent;
-    const roomCost = good ? room.price * nights : 0;
-    const extraCost = good ? Math.max(0, guestCount - 2) * 500 * nights : 0;
-    $('#bill-base').textContent = good ? money(roomCost) : '—';
-    $('#bill-extra').textContent = good ? money(extraCost) : '—';
-    $('#bill-total').textContent = good ? money(roomCost + extraCost) : '—';
-  };
-  [roomSelect, checkin, checkout, guests].forEach(el => el.addEventListener('change', calculate));
-  form.addEventListener('submit', e => { e.preventDefault(); calculate(); });
-  calculate();
+    calculate();
 }
 
 function buildGallery() {
